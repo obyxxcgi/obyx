@@ -61,8 +61,8 @@ function moving(s, k, kind) {
   k.vert = 'vVis=vec4(mR*(_vis.xyz*2.-1.)*.5+.5,_vis.w); vEx=vec4(mR*(_ex.xyz*2.-1.)*.5+.5,_ex.w); vRest=pR+normal*.014; vSunR=transpose(mR)*uSunC.xyz;';
 }
 
-export async function loadMan(renderer) {
-  const [gl] = await Promise.all([new GLTFLoader().loadAsync('media/man.glb'), volume()]); const an = renderer.capabilities.getMaxAnisotropy(), info = gl.parser.json.extras, rig = createRig(info.joints);
+export async function loadMan(renderer, onProgress) {
+  const [gl] = await Promise.all([new GLTFLoader().loadAsync('media/man.glb', (e) => onProgress?.('man', e.loaded)), volume()]); const an = renderer.capabilities.getMaxAnisotropy(), info = gl.parser.json.extras, rig = createRig(info.joints);
   const U = { uFill: { value: 1 }, uSkyE: { value: new THREE.Vector3(.55, .5, 0) }, uBone: { value: rig.bones }, uPos: { value: new THREE.Vector4(...info.q) }, uLife: { value: 0 }, uBreath: { value: 0 } }, mats = {};
   const lit = (kind) => (s, k) => { const hair = kind === 'Hair';
     Object.assign(s.uniforms, figure, U); k.volume = true; moving(s, k, kind); k.ao = 'vVis.a*1.12'; k.pars = 'uniform float uFill;' + PARS(hair); k.light = LIGHT(hair);

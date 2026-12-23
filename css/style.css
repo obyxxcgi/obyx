@@ -181,7 +181,7 @@ body.about #leave { display: flex; } body.about :is(#me, #side, #links, #tools, 
 #boot { position: fixed; inset: 0; z-index: 30; display: grid; place-content: center; justify-items: center; gap: 26px; background: #000; transition: opacity .9s, visibility .9s; text-align: center; }
 body:not(.loading) #boot { opacity: 0; visibility: hidden; pointer-events: none; }
 #boot-logo svg { width: min(300px, 62vw); stroke: none; }
-.gauge { width: min(230px, 50vw); height: 2px; background: #1d222c; } .gauge i { display: block; height: 100%; background: #dfe9fb; width: 0; transition: width .25s; }
+.gauge { width: min(230px, 50vw); height: 2px; background: #1d222c; overflow: hidden; } .gauge i { display: block; height: 100%; background: #dfe9fb; width: 0; transition: width .25s; }
 #cover { position: fixed; inset: 0; z-index: 15; background: #000; opacity: 0; pointer-events: none; }
 .fail { position: fixed; inset: 0; display: grid; place-items: center; background: #000; z-index: 40; padding: 30px; text-align: center; }
 

@@ -31,7 +31,7 @@ export async function createStage(canvas, { reduced, onProgress, anchors = [] })
   const sun = new THREE.DirectionalLight(0xfff6ea, 2.6), bounce = new THREE.DirectionalLight(0x4f9bff, .9); sun.position.set(-3.2, 5.2, 4.6); bounce.position.set(2.5, -4, -3.2); scene.add(sun, bounce);
   const sky0 = new THREE.Color(0x4f9bff), tone = new THREE.Color();
   const orbit = createOrbit({ coarse, reduced }); scene.add(orbit.group);
-  const [carKit, manKit] = await Promise.all([loadCar('media/lada.glb', onProgress, renderer), loadMan(renderer)]), { car, mats, parts } = carKit; scene.add(car); car.add(manKit.man);
+  const [carKit, manKit] = await Promise.all([loadCar('media/lada.glb', onProgress, renderer), loadMan(renderer, onProgress)]), { car, mats, parts } = carKit; scene.add(car); car.add(manKit.man);
 
   const cluster = createCluster(mats, WORDMARK), dice = createDice(mats), nav = cluster.group;
   nav.rotation.y = -Math.PI / 2; car.add(nav); cluster.pod.position.set(.612, .236, -.364); cluster.pod.rotation.set(0, -Math.PI / 2, 0); cluster.pod.rotateX(-.10); car.add(cluster.pod);

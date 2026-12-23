@@ -61,7 +61,7 @@ const tailGlass = (s, k) => {
 
 export async function loadCar(url, onProgress, renderer) {
   const gl = new GLTFLoader(), tl = new THREE.TextureLoader();
-  const [gltf, cab, tAO, tSky, tLed, sH, sL, tH, tL] = await Promise.all([gl.loadAsync(url, onProgress), gl.loadAsync('media/cabin.glb'), ...['car_ao.webp', 'cabin_sky.webp', 'cabin_led.webp', 'tribal_side.webp', 'tribal_side_f.webp', 'tribal_top.webp', 'tribal_top_f.webp'].map((f) => tl.loadAsync('media/tex/' + f))]);
+  const [gltf, cab, tAO, tSky, tLed, sH, sL, tH, tL] = await Promise.all([gl.loadAsync(url, (e) => onProgress?.('car', e.loaded)), gl.loadAsync('media/cabin.glb', (e) => onProgress?.('cabin', e.loaded)), ...['car_ao.webp', 'cabin_sky.webp', 'cabin_led.webp', 'tribal_side.webp', 'tribal_side_f.webp', 'tribal_top.webp', 'tribal_top_f.webp'].map((f) => tl.loadAsync('media/tex/' + f))]);
   const aniso = renderer.capabilities.getMaxAnisotropy(); for (const t of [tAO, tSky, tLed]) { t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.anisotropy = 4; }
   const tSide = unpack(renderer, sH, sL), tTop = unpack(renderer, tH, tL);
   const root = gltf.scene, parts = {}, tex = {};

@@ -147,7 +147,9 @@ addEventListener('keydown', (e) => { if (e.key !== 'Escape' || viewer.open || co
 // --- запуск
 try {
   await Promise.race([document.fonts?.load('800 40px Sofia', '0123км'), new Promise((r) => setTimeout(r, 1500))]);
-  stage = await createStage($('gl'), { reduced, anchors: page.stickers, onProgress: (e) => { $('boot-bar').style.width = Math.round(100 * e.loaded / (e.total || 4.6e6)) + '%'; } });
+  // полоска: сколько байт трёх моделей уже пришло. Размер вписан вручную: хостинг отдаёт файлы сжатыми и сообщает сжатый размер
+  const got = {}, ALL = 14.4e6;
+  stage = await createStage($('gl'), { reduced, anchors: page.stickers, onProgress: (name, bytes) => { got[name] = bytes; $('boot-bar').style.width = Math.min(100, 100 * Object.values(got).reduce((a, b) => a + b, 0) / ALL).toFixed(1) + '%'; } });
   stage.onFrame = drive; stage.onResize = () => { sizeNav(); stage.stickers.measure(about); }; stage.grab(about.querySelector('.a-hero')); { const again = () => me && stage.stickers.measure(about), ro = new ResizeObserver(again); for (const e of about.children) ro.observe(e); document.fonts?.addEventListener('loadingdone', again); }
   stage.start(); document.body.classList.remove('loading'); window.obyx = stage;
   if (location.hash) fromHash();
