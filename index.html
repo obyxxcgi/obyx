@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>OBYX, портфолио</title>
+<meta name="description" content="OBYX: статика, VFX, LED, CGI, 2D и монтаж">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="media/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+<link rel="preload" href="media/type/sofia-cyr.woff2" as="font" type="font/woff2" crossorigin>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/addons/"}}</script>
+</head>
+<body class="loading">
+<canvas id="gl" aria-hidden="true"></canvas>
+
+<main id="home">
+  <h1 class="sr">OBYX, портфолио</h1>
+  <button id="logo" type="button" aria-label="OBYX, вернуть машину в центр"></button>
+  <button id="talk" type="button"><span>Связаться</span><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3.500 14.500 14.500 3.500M5 3.500h9.500V13"/></svg></button>
+  <button id="leave" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg><span>На главную</span></button>
+  <button id="me" type="button"><i class="ring" aria-hidden="true"></i><span>О себе</span><svg class="star solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0Q13 11 24 12 13 13 12 24 11 13 0 12 11 11 12 0"/></svg></button>
+  <div id="side"><p class="folio">Портфолио</p><nav id="menu" aria-label="Категории работ"></nav></div>
+  <p id="links"><a href="https://t.me/obyx_cgi" target="_blank" rel="noopener">Telegram</a><a href="https://instagram.com/degrodfx" target="_blank" rel="noopener">Instagram</a></p>
+  <div id="tools" role="group" aria-label="Управление машиной">
+    <button type="button" data-tool="spin" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.700-6M20 3v5h-5"/></svg>Вращать</button>
+    <button type="button" data-tool="move" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg>Двигать</button>
+    <button type="button" id="reset" aria-label="Вернуть машину на место"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.700-6M4 3v5h5"/></svg></button>
+  </div>
+  <button id="wide" type="button" aria-label="На весь экран"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M4 15v5h5M20 15v5h-5"/></svg></button>
+</main>
+
+<section id="about" aria-labelledby="about-title" tabindex="-1" hidden></section>
+
+<section id="nav" aria-label="Навигатор с работами" hidden>
+  <header>
+    <svg class="turn" viewBox="0 0 44 44" aria-hidden="true"><path d="M11 38V22q0-8 8-8h15M26 6l8 8-8 8"/></svg>
+    <h2 id="nav-title"></h2>
+    <p id="nav-meta"></p>
+  </header>
+  <div class="map" id="map" tabindex="-1"><div class="road" id="road"></div></div>
+  <footer>
+    <button id="back" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg><span>В космос</span></button>
+    <div id="tabs" role="group" aria-label="Другие категории"></div>
+  </footer>
+</section>
+
+<section id="view" role="dialog" aria-modal="true" aria-labelledby="view-title" hidden>
+  <button id="close" type="button" aria-label="Закрыть"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+  <div class="stage" id="stage"></div>
+  <button class="arrow prev" id="prev" type="button" aria-label="Предыдущая работа"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button>
+  <button class="arrow next" id="next" type="button" aria-label="Следующая работа"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button>
+  <div class="info">
+    <div class="bar">
+      <button id="play" type="button" aria-label="Пауза"></button>
+      <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Перемотка">
+      <output id="clock"></output>
+      <button id="mute" type="button" aria-label="Выключить звук"></button>
+      <button id="full" type="button" aria-label="На весь экран"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M4 15v5h5M20 15v5h-5"/></svg></button>
+    </div>
+    <div class="about"><h3 id="view-title"></h3><p id="view-text"></p></div>
+  </div>
+</section>
+
+<dialog id="contact" aria-labelledby="contact-title">
+  <button class="x" type="button" aria-label="Закрыть"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+  <h2 id="contact-title">Связаться</h2>
+  <a href="https://t.me/obyx_cgi" target="_blank" rel="noopener"><span>Telegram</span>@obyx_cgi</a>
+  <a href="https://instagram.com/degrodfx" target="_blank" rel="noopener"><span>Instagram</span>@degrodfx</a>
+  <a href="mailto:onlyforapex@mail.ru"><span>Почта</span>onlyforapex@mail.ru</a>
+</dialog>
+
+<div id="cover" aria-hidden="true"></div>
+<div id="boot" role="status"><div id="boot-logo" aria-hidden="true"></div><p id="boot-say" class="sr">Загрузка</p><div class="gauge"><i id="boot-bar"></i></div></div>
+<noscript><p class="fail">Сайту нужен включённый JavaScript.</p></noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
