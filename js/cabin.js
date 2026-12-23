@@ -36,9 +36,18 @@ export function createCluster(mats, path) {
   const hot = flatOut('hot', 'outgoingLight=uKey*1.3+uAcc*.5;'), led = flatOut('podled', 'outgoingLight=uAcc*1.35+uKey*.40;');
   const thread = flatOut('thread', 'outgoingLight=(uAcc*.62+uKey*.18)*.55;', null, 'if(fract(vDU.x/.0092)>.64) discard;');
   // заставка экрана: пока летим к навигатору, на нём горит логотип
-  const c = document.createElement('canvas'); c.width = 1024; c.height = 600; const q = c.getContext('2d'); q.fillStyle = '#060709'; q.fillRect(0, 0, 1024, 600);
-  q.strokeStyle = '#2b2d33'; q.lineWidth = 3; q.beginPath(); q.moveTo(90, 470); q.lineTo(330, 470); q.quadraticCurveTo(372, 470, 372, 512); q.moveTo(934, 130); q.lineTo(700, 130); q.quadraticCurveTo(660, 130, 660, 90); q.stroke();
-  q.save(); q.translate(232, 212); q.transform(1, 0, -.344, 1, 52, 0); q.scale(3.0, 5.2); q.fillStyle = '#e8e8e8'; q.fill(new Path2D(path), 'evenodd'); q.restore();
+  const c = document.createElement('canvas'), q = c.getContext('2d'), sign = new Path2D(path);
+  function splash(k) {              // k — ширина экрана к высоте: у широкого экрана свой рисунок, у вертикального логотип в родных пропорциях
+    if (k < 1.45) {
+      const W = 720, H = Math.round(W / k), s = W * .74 / 183, x = W / 2, y = H / 2; c.width = W; c.height = H; q.fillStyle = '#060709'; q.fillRect(0, 0, W, H);
+      q.strokeStyle = '#2b2d33'; q.lineWidth = 3; q.beginPath(); q.moveTo(W * .11, y + 150); q.lineTo(W * .36, y + 150); q.quadraticCurveTo(W * .36 + 42, y + 150, W * .36 + 42, y + 192); q.moveTo(W * .89, y - 150); q.lineTo(W * .64, y - 150); q.quadraticCurveTo(W * .64 - 42, y - 150, W * .64 - 42, y - 192); q.stroke();
+      q.save(); q.translate(x, y); q.scale(s, s); q.transform(1, 0, -.344, 1, 0, 0); q.scale(.966, 1); q.translate(-89.3, -15.3); q.fillStyle = '#e8e8e8'; q.fill(sign, 'evenodd'); q.restore(); return;
+    }
+    c.width = 1024; c.height = 600; q.fillStyle = '#060709'; q.fillRect(0, 0, 1024, 600);
+    q.strokeStyle = '#2b2d33'; q.lineWidth = 3; q.beginPath(); q.moveTo(90, 470); q.lineTo(330, 470); q.quadraticCurveTo(372, 470, 372, 512); q.moveTo(934, 130); q.lineTo(700, 130); q.quadraticCurveTo(660, 130, 660, 90); q.stroke();
+    q.save(); q.translate(232, 212); q.transform(1, 0, -.344, 1, 52, 0); q.scale(3.0, 5.2); q.fillStyle = '#e8e8e8'; q.fill(sign, 'evenodd'); q.restore();
+  }
+  let shape = 1.7; splash(shape);
   const idle = new THREE.CanvasTexture(c); idle.anisotropy = 8; const screenMat = flatOut('scr', 'outgoingLight=texture2D(tDial,vDU).r*(uKey*.62+uAcc*.38)+vec3(.0016,.0019,.0026);', idle);
   const faces = [glow(dial(0)), glow(dial(1))], ex = (sh, depth, bv, seg = 5) => new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: true, bevelThickness: bv, bevelSize: bv, bevelOffset: -bv, bevelSegments: seg, curveSegments: 28, steps: 1 });
 
@@ -55,6 +64,7 @@ export function createCluster(mats, path) {
     });
   }
   function build(w, h) {             // планшет: чёрное стекло в тонкой хромовой раме, стоит на торпедо
+    const k = w / h < 1.45 ? w / h : 1.7; if (Math.abs(k - shape) > .004) { shape = k; splash(k); idle.dispose(); idle.needsUpdate = true; }
     g.traverse((o) => o.geometry?.dispose()); g.clear();
     const b = .0085, cw = w + b * 2, ch = h + b * 2, hr = .010, R = hr + b * .8, plate = rr(new THREE.Shape(), cw, ch, R); plate.holes.push(rr(new THREE.Path(), w + .001, h + .001, hr));
     const p = new THREE.Mesh(ex(plate, .008, .0012, 3), face); p.position.z = -.0075;
@@ -102,7 +112,7 @@ export function createPlate(path) {          // номер OBYX
 }
 
 export function createDice(mats) {
-  const g = new THREE.Group(), out = [];
+  const g = new THREE.Group(), out = []; let soft = 1;
   const pip = new THREE.SphereGeometry(.0048, 14, 10), box = new RoundedBoxGeometry(.046, .046, .046, 6, .0085);
   const F = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, 1], [-1, 1], [1, -1]], 5: [[-1, -1], [1, 1], [-1, 1], [1, -1], [0, 0]], 6: [[-1, -1], [-1, 0], [-1, 1], [1, -1], [1, 0], [1, 1]] };
   const face = [[1, 0, 0, 5], [-1, 0, 0, 2], [0, 1, 0, 6], [0, -1, 0, 1], [0, 0, 1, 3], [0, 0, -1, 4]];
@@ -111,11 +121,12 @@ export function createDice(mats) {
     const line = new THREE.Mesh(new THREE.CylinderGeometry(.0011, .0011, len, 6), mats.dark); line.position.y = -len / 2;
     const d = new THREE.Group(); d.position.y = -len - .03; d.rotation.set(.62, ry, .5); d.add(new THREE.Mesh(box, mats.chrome));
     for (const [x, y, zz, n] of face) for (const [a, b] of F[n]) { const m = new THREE.Mesh(pip, mats.black), o = .0125, e = .0215; m.position.set(x ? x * e : a * o, y ? y * e : (x ? a * o : b * o), zz ? zz * e : b * o); d.add(m); }
-    p.add(line, d); g.add(p); out.push({ p, a: 0, b: 0, va: 0, vb: 0, w: 58 + i * 9 });
+    p.add(line, d); g.add(p); out.push({ p, a: 0, b: 0, va: 0, vb: 0, w: 58 + i * 9, line, d, len });
   });
   return {
     group: g,
-    push(x, z) { for (const o of out) { o.va += x * (1 + Math.random() * .3); o.vb += z * (1 - Math.random() * .3); } },
+    hang(size, force, ...lens) { soft = force; out.forEach((o, i) => { const n = lens[i] ?? o.len; o.line.scale.y = n / o.len; o.line.position.y = -n / 2; o.d.position.y = -n - .03 * size; o.d.scale.setScalar(size); }); },   // размер кубиков, сила раскачки и длина ниток
+    push(x, z) { x *= soft; z *= soft; for (const o of out) { o.va += x * (1 + Math.random() * .3); o.vb += z * (1 - Math.random() * .3); } },
     update(dt, t) { for (const o of out) { o.va += (-o.a * o.w - o.va * .7) * dt; o.vb += (-o.b * o.w - o.vb * .7) * dt; o.a += o.va * dt; o.b += o.vb * dt; o.p.rotation.z = o.a + Math.sin(t * .9 + o.w) * .018; o.p.rotation.x = o.b + Math.sin(t * .7 + o.w * 2.) * .022; } },
   };
 }

@@ -71,7 +71,9 @@ export async function createStage(canvas, { reduced, onProgress, anchors = [] })
     // экран стоит по центру торпедо, камера садится между креслами напротив него; вокруг видно торпедо, приборы и небо за стеклом
     const wide = !portrait && a > 1.05, hv = portrait ? .50 : .362, sh = portrait ? .395 : hv * .735, sw = wide ? Math.min(.478, hv * a * .70) : hv * a * .88;
     cluster.build(sw, sh); nav.position.set(.598, .262, 0); seat.fov = portrait ? 72 : 52;
-    const sy = portrait ? .262 : .254; seat.pos.set(.598 - hv / 2 / Math.tan(seat.fov * Math.PI / 360), sy, 0); seat.look.set(.598, sy, 0);
+    // на телефоне экран выше: зеркало и кубики поднимаем над ним, взгляд тоже чуть выше, чтобы кубики были видны целиком
+    mirror.position.y = portrait ? .604 : .570; dice.group.position.y = portrait ? .609 : .575; portrait ? dice.hang(.72, .5, .076, .067) : dice.hang(1, 1);
+    const sy = portrait ? .283 : .254; seat.pos.set(.598 - hv / 2 / Math.tan(seat.fov * Math.PI / 360), sy, 0); seat.look.set(.598, sy, 0);
     if (S.mode === 'home') cam.fov = home.fov; if (S.mode === 'in') cam.fov = seat.fov;
     // Земля и Луна компонуются для главного экрана
     const p = cam.position.clone(), q = cam.quaternion.clone(), f = cam.fov; cam.fov = home.fov; cam.position.copy(home.pos); cam.lookAt(home.look); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
